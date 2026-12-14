@@ -6,21 +6,24 @@ from django.contrib.auth.password_validation import validate_password
 
 
 class Command(BaseCommand):
-    help = "Create or update the InvenTrack production administrator from environment variables."
+    help = "Explicitly opt-in production administrator bootstrap command."
 
     def handle(self, *args, **options):
+        enabled = os.environ.get("INVENTRACK_ADMIN_BOOTSTRAP_ENABLED", "").lower()
+        if enabled != "true":
+            self.stdout.write(
+                "Admin bootstrap is disabled; no account changes were made."
+            )
+            return
+
         username = os.environ.get("INVENTRACK_ADMIN_USERNAME", "").strip()
         email = os.environ.get("INVENTRACK_ADMIN_EMAIL", "").strip()
         password = os.environ.get("INVENTRACK_ADMIN_PASSWORD", "")
 
-        if not username and not email and not password:
-            self.stdout.write("Admin bootstrap variables are not set; skipping.")
-            return
-
         if not username or not email or not password:
             raise CommandError(
-                "Set INVENTRACK_ADMIN_USERNAME, INVENTRACK_ADMIN_EMAIL, "
-                "and INVENTRACK_ADMIN_PASSWORD together."
+                "When bootstrap is enabled, set INVENTRACK_ADMIN_USERNAME, "
+                "INVENTRACK_ADMIN_EMAIL, and INVENTRACK_ADMIN_PASSWORD."
             )
 
         User = get_user_model()
