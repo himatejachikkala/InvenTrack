@@ -151,6 +151,27 @@ def dashboard_summary(request):
             "created_at": purchase.created_at.isoformat(),
         })
 
+    for movement in StockMovement.objects.select_related(
+        "stock",
+        "stock__product"
+    ).order_by("-created_at")[:5]:
+        movement_label = (
+            "Stock added"
+            if movement.movement_type == "IN"
+            else "Stock reduced"
+        )
+        recent_activity.append({
+            "type": "adjustment",
+            "id": movement.id,
+            "title": movement_label,
+            "description": (
+                f"{movement.stock.product.name} · "
+                f"{movement.quantity} units · {movement.reason}"
+            ),
+            "status": movement.movement_type,
+            "created_at": movement.created_at.isoformat(),
+        })
+
     recent_activity.sort(
         key=lambda item: item["created_at"],
         reverse=True
