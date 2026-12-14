@@ -661,12 +661,12 @@ function App() {
         <p className="menu-label">MAIN MENU</p>
 
         <nav>
-          <SidebarLink page="dashboard" activePage={activePage} navigate={navigate}>DB Dashboard</SidebarLink>
-          <SidebarLink page="products" activePage={activePage} navigate={navigate}>PR Products</SidebarLink>
-          <SidebarLink page="inventory" activePage={activePage} navigate={navigate}>IN Inventory</SidebarLink>
-          <SidebarLink page="orders" activePage={activePage} navigate={navigate}>OR Orders</SidebarLink>
-          <SidebarLink page="purchases" activePage={activePage} navigate={navigate}>PU Purchases</SidebarLink>
-          <SidebarLink page="suppliers" activePage={activePage} navigate={navigate}>SU Suppliers</SidebarLink>
+          <SidebarLink page="dashboard" activePage={activePage} navigate={navigate}>Dashboard</SidebarLink>
+          <SidebarLink page="products" activePage={activePage} navigate={navigate}>Products</SidebarLink>
+          <SidebarLink page="inventory" activePage={activePage} navigate={navigate}>Inventory</SidebarLink>
+          <SidebarLink page="orders" activePage={activePage} navigate={navigate}>Orders</SidebarLink>
+          <SidebarLink page="purchases" activePage={activePage} navigate={navigate}>Purchases</SidebarLink>
+          <SidebarLink page="suppliers" activePage={activePage} navigate={navigate}>Suppliers</SidebarLink>
         </nav>
 
         <div className="sidebar-bottom">
