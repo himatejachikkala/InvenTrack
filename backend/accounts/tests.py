@@ -1,5 +1,9 @@
+import os
+from io import StringIO
+from unittest.mock import patch
 
 from django.contrib.auth.models import User
+from django.core.management import call_command
 from rest_framework.authtoken.models import Token
 from rest_framework.test import APITestCase
 from rest_framework import status
@@ -26,11 +30,7 @@ class AuthenticationTests(APITestCase):
             format="json"
         )
 
-        self.assertEqual(
-            response.status_code,
-            status.HTTP_200_OK
-        )
-
+        self.assertEqual(response.status_code, status.HTTP_200_OK)
         self.assertIn("token", response.data)
         self.assertEqual(response.data["username"], self.username)
 
@@ -44,64 +44,45 @@ class AuthenticationTests(APITestCase):
             format="json"
         )
 
-        self.assertEqual(
-            response.status_code,
-            status.HTTP_400_BAD_REQUEST
-        )
+        self.assertEqual(response.status_code, status.HTTP_400_BAD_REQUEST)
 
     def test_products_api_requires_authentication(self):
         response = self.client.get("/api/products/")
-
-        self.assertEqual(
-            response.status_code,
-            status.HTTP_401_UNAUTHORIZED
-        )
+        self.assertEqual(response.status_code, status.HTTP_401_UNAUTHORIZED)
 
     def test_dashboard_requires_authentication(self):
         response = self.client.get("/api/inventory/dashboard/")
-
-        self.assertEqual(
-            response.status_code,
-            status.HTTP_401_UNAUTHORIZED
-        )
+        self.assertEqual(response.status_code, status.HTTP_401_UNAUTHORIZED)
 
     def test_authenticated_user_can_access_dashboard(self):
         token = Token.objects.create(user=self.user)
-
-        self.client.credentials(
-            HTTP_AUTHORIZATION=f"Token {token.key}"
-        )
-
+        self.client.credentials(HTTP_AUTHORIZATION=f"Token {token.key}")
         response = self.client.get("/api/inventory/dashboard/")
-
-        self.assertEqual(
-            response.status_code,
-            status.HTTP_200_OK
-        )
+        self.assertEqual(response.status_code, status.HTTP_200_OK)
 
     def test_logout_revokes_token(self):
         token = Token.objects.create(user=self.user)
-
-        self.client.credentials(
-            HTTP_AUTHORIZATION=f"Token {token.key}"
-        )
-
+        self.client.credentials(HTTP_AUTHORIZATION=f"Token {token.key}")
         response = self.client.post("/api/auth/logout/")
+        self.assertEqual(response.status_code, status.HTTP_200_OK)
+        self.assertFalse(Token.objects.filter(user=self.user).exists())
 
-        self.assertEqual(
-            response.status_code,
-            status.HTTP_200_OK
-        )
-
-        self.assertFalse(
-            Token.objects.filter(user=self.user).exists()
-        )
-
-        dashboard_response = self.client.get(
-            "/api/inventory/dashboard/"
-        )
-
+        dashboard_response = self.client.get("/api/inventory/dashboard/")
         self.assertEqual(
             dashboard_response.status_code,
             status.HTTP_401_UNAUTHORIZED
         )
+
+    @patch.dict(os.environ, {
+        "INVENTRACK_ADMIN_BOOTSTRAP_ENABLED": "false",
+        "INVENTRACK_ADMIN_USERNAME": "bootstrap_must_not_run",
+        "INVENTRACK_ADMIN_EMAIL": "bootstrap@example.com",
+        "INVENTRACK_ADMIN_PASSWORD": "A-Long-Random-Test-Password-123!",
+    })
+    def test_admin_bootstrap_does_not_run_without_explicit_opt_in(self):
+        output = StringIO()
+        call_command("bootstrap_admin", stdout=output)
+        self.assertFalse(
+            User.objects.filter(username="bootstrap_must_not_run").exists()
+        )
+        self.assertIn("disabled", output.getvalue().lower())
