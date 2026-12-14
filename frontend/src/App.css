@@ -525,6 +525,10 @@ td small {
   color: #93c5fd;
 }
 
+.activity-icon.adjustment {
+  color: #86efac;
+}
+
 .alert-count {
   background: #7f1d1d;
   color: #fecaca;
