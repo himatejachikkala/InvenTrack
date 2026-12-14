@@ -819,7 +819,9 @@ function App() {
                     dashboard.recent_activity.map((activity) => (
                       <div className="activity-item" key={`${activity.type}-${activity.id}`}>
                         <div className={`activity-icon ${activity.type}`}>
-                          {activity.type === 'purchase' ? 'PU' : 'OR'}
+                          {activity.type === 'purchase'
+                            ? 'PU'
+                            : activity.type === 'adjustment' ? 'ST' : 'OR'}
                         </div>
                         <div className="activity-details">
                           <strong>{activity.title}</strong>
@@ -828,7 +830,9 @@ function App() {
                         <span className="activity-success">
                           {activity.type === 'purchase'
                             ? activity.status === 'received' ? 'Stock increased' : 'Pending'
-                            : activity.status === 'completed' ? 'Stock deducted' : activity.status}
+                            : activity.type === 'adjustment'
+                              ? activity.status === 'IN' ? 'Stock added' : 'Stock reduced'
+                              : activity.status === 'completed' ? 'Stock deducted' : activity.status}
                         </span>
                       </div>
                     ))
