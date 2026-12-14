@@ -1,10 +1,12 @@
+
 from django.db import models, transaction
 from django.db.models import Sum
-from django.http import JsonResponse
+
 from rest_framework import serializers, status
+from rest_framework.decorators import api_view
 from rest_framework.generics import ListAPIView
-from rest_framework.views import APIView
 from rest_framework.response import Response
+from rest_framework.views import APIView
 
 from .models import Stock, StockMovement
 from .serializers import (
@@ -80,6 +82,7 @@ class StockMovementListAPIView(ListAPIView):
     ).order_by("-created_at")
 
 
+@api_view(["GET"])
 def dashboard_summary(request):
 
     stocks = Stock.objects.select_related(
@@ -136,8 +139,14 @@ def dashboard_summary(request):
         recent_activity.append({
             "type": "purchase",
             "id": purchase.id,
-            "title": "Purchase received" if purchase.stock_added else "Purchase created",
-            "description": f"Purchase #{purchase.id} · {purchase.supplier.name}",
+            "title": (
+                "Purchase received"
+                if purchase.stock_added
+                else "Purchase created"
+            ),
+            "description": (
+                f"Purchase #{purchase.id} · {purchase.supplier.name}"
+            ),
             "status": "received" if purchase.stock_added else "pending",
             "created_at": purchase.created_at.isoformat(),
         })
@@ -158,4 +167,4 @@ def dashboard_summary(request):
         "recent_activity": recent_activity[:5],
     }
 
-    return JsonResponse(data)
+    return Response(data)
