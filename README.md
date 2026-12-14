@@ -1,73 +1,69 @@
-# InvenTrack — Inventory & Order Management System
+# InvenTrack
 
-InvenTrack is a full-stack inventory and order management application for a small retail store. It helps an administrator manage products, monitor stock, record customer orders, maintain suppliers, and receive purchases while keeping inventory movements traceable.
+A full-stack inventory and order management application for small retail stores. InvenTrack brings product cataloguing, stock tracking, customer orders, suppliers, and purchase receiving into one dashboard.
 
 ## Live application
 
-- **Frontend:** https://inventrack-frontend-8e64.onrender.com
-- **Backend API:** https://inventrack-api-66hb.onrender.com
-- **Source code:** https://github.com/himatejachikkala/InvenTrack
+- Frontend: https://inventrack-frontend-8e64.onrender.com
+- Backend API: https://inventrack-api-66hb.onrender.com
 
-The hosted application requires an administrator account. No public demo credentials are provided.
+The hosted services use Render. The production database is PostgreSQL hosted on Neon. Render's free web-service plan may spin down after inactivity, so the first request after a quiet period can take longer.
 
 ## Features
 
-### Dashboard
-- Product, stock, order, and purchase summaries.
+- Dashboard with product, stock, order, purchase, and low-stock summaries.
+- Product and category management.
+- Automatic stock-record creation when a product is added.
+- Stock-in and stock-out adjustments with movement history.
 - Low-stock alerts based on each product's reorder level.
-- Recent order and purchase activity.
-
-### Products
-- Create, view, update, and delete products.
-- Assign products to categories.
-- Store barcode, price, and unit information.
-- Automatically create a zero-quantity stock record for each new product.
-- Prevent deletion of products that still have stock or movement history.
-
-### Inventory
-- View current stock and reorder levels.
-- Add or reduce stock with a reason.
-- Record every adjustment in stock movement history.
-- Reject reductions that exceed available stock.
-
-### Orders
-- Maintain customer records.
-- Create orders containing one or more products.
-- Keep new orders pending until explicitly completed.
-- Deduct inventory when an order is completed.
-- Record stock deductions as movements.
-- Prevent duplicate stock deduction and reject completion when stock is insufficient.
-
-### Suppliers and purchases
-- Create and update supplier records.
-- Record purchases with multiple product lines and unit costs.
-- Keep purchase creation separate from receiving.
-- Increase inventory only when a purchase is received.
-- Prevent a purchase from being received more than once.
-
-### Authentication
-- Token-based login and logout.
-- Protected API endpoints.
-- The frontend stores the login token in the browser session and sends it with API requests.
+- Customer and order management.
+- Order completion deducts inventory in a database transaction.
+- Duplicate order completion does not deduct stock twice.
+- Supplier directory and editing.
+- Purchase creation and purchase history.
+- Receiving a purchase increases inventory and records stock movements.
+- Duplicate purchase receiving is rejected.
+- Token-based login and logout; API endpoints require authentication by default.
 
 ## Technology stack
 
 | Layer | Technology |
 |---|---|
-| Frontend | React 19, Vite, JavaScript, CSS |
-| Backend | Python, Django, Django REST Framework |
-| Local database | SQLite |
+| Frontend | React 19, Vite 8, JavaScript, CSS |
+| Backend | Python, Django 6, Django REST Framework |
+| Local development database | SQLite |
 | Production database | PostgreSQL (Neon) |
 | Hosting | Render |
-| Version control | Git and GitHub |
+| Static file serving | WhiteNoise |
+
+## Architecture
+
+The React application communicates with the Django REST API over HTTP. Django REST Framework handles authentication, validation, and API responses. Business operations that change inventory are performed inside database transactions and create stock movement records.
+
+```text
+React + Vite frontend
+        |
+        | HTTP / JSON + token authentication
+        v
+Django REST Framework API
+        |
+        +-- Accounts
+        +-- Products and Categories
+        +-- Inventory and Stock Movements
+        +-- Customers and Orders
+        +-- Suppliers and Purchases
+        |
+        v
+SQLite (local) / PostgreSQL (production)
+```
 
 ## Run locally
 
-### Requirements
+### Prerequisites
 
-- Python 3.12 or later
-- Node.js 22.12 or later
-- npm
+- Python compatible with the pinned Django release.
+- Node.js compatible with Vite 8.
+- npm.
 
 ### 1. Clone the repository
 
@@ -88,27 +84,29 @@ python manage.py createsuperuser
 python manage.py runserver
 ```
 
-The API runs at `http://127.0.0.1:8000`. SQLite is used automatically when `DATABASE_URL` is not set.
+The API runs at `http://127.0.0.1:8000`.
 
-If PowerShell blocks virtual-environment activation, run this in the same PowerShell window and activate again:
+If PowerShell blocks virtual-environment activation, run this in the same terminal session and retry activation:
 
 ```powershell
 Set-ExecutionPolicy -Scope Process -ExecutionPolicy Bypass
 .\venv\Scripts\Activate.ps1
 ```
 
+The backend uses SQLite automatically when `DATABASE_URL` is not set.
+
 ### 3. Start the frontend
 
-Open a second PowerShell window:
+Open a second terminal:
 
 ```powershell
-cd path\to\InvenTrack\frontend
-npm ci
+cd frontend
+npm install
 ```
 
-Create `frontend/.env.local` with:
+Create `frontend/.env.local` with the local API base URL:
 
-```dotenv
+```env
 VITE_API_BASE_URL=http://127.0.0.1:8000
 ```
 
@@ -118,91 +116,99 @@ Then start Vite:
 npm run dev
 ```
 
-Open the local URL printed by Vite (normally `http://localhost:5173`) and sign in using the Django user created with `createsuperuser`.
+Open the local URL printed by Vite (normally `http://localhost:5173`).
+
+## Environment variables
+
+Configure secrets in the hosting provider's environment settings. Do not commit secret values to Git.
+
+### Backend
+
+| Variable | Purpose |
+|---|---|
+| `DJANGO_SECRET_KEY` | Secret key used by Django. Required when debug mode is disabled. |
+| `DJANGO_DEBUG` | Set to `False` in production. |
+| `DATABASE_URL` | PostgreSQL connection URL in production; omit locally to use SQLite. |
+| `FRONTEND_URL` | Allowed frontend origin for CORS. |
+| `DJANGO_ALLOWED_HOSTS` | Optional comma-separated additional allowed hostnames. |
+
+### Frontend
+
+| Variable | Purpose |
+|---|---|
+| `VITE_API_BASE_URL` | Backend origin, without the trailing `/api`. |
 
 ## API overview
 
-All API routes are under `/api/`. Except for login, endpoints require a valid token:
-
-```http
-Authorization: Token <your-token>
-```
+All API routes are under `/api/`. Authentication is required unless the endpoint is the login route.
 
 | Method | Endpoint | Purpose |
 |---|---|---|
 | POST | `/api/auth/login/` | Obtain an authentication token |
 | POST | `/api/auth/logout/` | Revoke the current token |
-| GET, POST | `/api/categories/` | List and create categories |
-| GET, POST | `/api/products/` | List and create products |
+| GET, POST | `/api/categories/` | List or create categories |
+| GET, POST | `/api/products/` | List or create products |
 | GET, PATCH, DELETE | `/api/products/{id}/` | Retrieve, update, or delete a product |
-| GET | `/api/inventory/dashboard/` | Dashboard summary and inventory data |
-| GET | `/api/inventory/low-stock/` | Products at or below reorder level |
+| GET | `/api/inventory/dashboard/` | Dashboard summary |
+| GET | `/api/inventory/low-stock/` | Low-stock products |
 | GET | `/api/inventory/movements/` | Stock movement history |
 | POST | `/api/inventory/adjustments/` | Add or reduce stock |
-| GET, POST | `/api/orders/customers/` | List and create customers |
-| GET, POST | `/api/orders/orders/` | List and create orders |
+| GET, POST | `/api/orders/customers/` | List or create customers |
+| GET, POST | `/api/orders/orders/` | List or create orders |
 | POST | `/api/orders/orders/{id}/complete/` | Complete an order and deduct stock |
-| GET, POST | `/api/suppliers/` | List and create suppliers |
-| GET, PATCH | `/api/suppliers/{id}/` | Retrieve or update a supplier |
-| GET, POST | `/api/purchases/` | List and create purchases |
-| POST | `/api/purchases/{id}/receive/` | Receive a purchase and add stock |
+| GET, POST | `/api/suppliers/` | List or create suppliers |
+| PATCH | `/api/suppliers/{id}/` | Update a supplier |
+| GET, POST | `/api/purchases/` | List or create purchases |
+| POST | `/api/purchases/{id}/receive/` | Receive a purchase and increase stock |
 
-## Tests and quality checks
+For protected endpoints, send the token in the request header:
 
-Run backend tests:
+```http
+Authorization: Token YOUR_TOKEN
+```
+
+## Automated tests
+
+The backend test suite covers authentication, product creation and deletion rules, stock adjustments, low-stock reporting, order completion, and purchase receiving.
+
+Run all backend tests from the `backend` directory:
 
 ```powershell
-cd backend
 python manage.py test
-python manage.py check
 ```
 
-Run frontend checks:
+## Production deployment
 
-```powershell
-cd frontend
-npm ci
-npm run lint
-npm run build
+The current deployment uses:
+
+- Render web service for the Django API.
+- Neon PostgreSQL for production data.
+- Render static site for the React frontend.
+
+Set the backend and frontend environment variables in Render. Keep database credentials, Django secret keys, and administrator passwords private. Never place production credentials in this README or source control.
+
+## Repository structure
+
+```text
+InvenTrack/
+|-- backend/
+|   |-- accounts/
+|   |-- config/
+|   |-- inventory/
+|   |-- orders/
+|   |-- products/
+|   |-- purchases/
+|   |-- manage.py
+|   |-- requirements.txt
+|-- frontend/
+|   |-- public/
+|   |-- src/
+|   |-- index.html
+|   |-- package.json
+|   |-- package-lock.json
+|-- README.md
 ```
 
-GitHub Actions runs the backend test suite and frontend lint/build checks on pushes and pull requests to `main`.
+## License
 
-## Deployment configuration
-
-The production application is hosted on Render and uses Neon PostgreSQL.
-
-### Backend web service
-
-- Root directory: `backend`
-- Build command: `pip install -r requirements.txt && python manage.py collectstatic --noinput && python manage.py migrate`
-- Start command: `gunicorn config.wsgi:application`
-
-Configure these environment variables in Render (values containing secrets must be entered privately):
-
-- `DATABASE_URL` — Neon PostgreSQL connection string
-- `DJANGO_SECRET_KEY` — a private, randomly generated Django secret
-- `DJANGO_DEBUG` — `False`
-- `FRONTEND_URL` — deployed frontend origin
-- `DJANGO_ALLOWED_HOSTS` — optional comma-separated allowed hostnames
-
-### Frontend static site
-
-- Root directory: `frontend`
-- Build command: `npm ci && npm run build`
-- Publish directory: `dist`
-- `VITE_API_BASE_URL` — deployed backend origin
-
-Never commit database URLs, passwords, API keys, production tokens, or real secret keys. Keep local environment files out of version control.
-
-## Important business rules
-
-- Creating an order does not deduct stock; completing it does.
-- Creating a purchase does not increase stock; receiving it does.
-- A failed stock deduction must not partially update inventory.
-- Stock movements provide an audit trail for manual adjustments, completed orders, and received purchases.
-- A product with non-zero stock or movement history cannot be deleted.
-
-## Project status
-
-This repository contains the application source and automated regression tests. The hosted services use free-tier infrastructure, so the first request after inactivity may take longer while a service wakes up.
+No license has been specified yet. Contact the repository owner before reusing or distributing this project.
