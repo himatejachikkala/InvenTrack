@@ -29,6 +29,12 @@ class ProductAPITests(APITestCase):
         self.assertEqual(product.price, Decimal("120.00"))
         self.assertEqual(product.stock.quantity, 0)
 
+    def test_negative_or_zero_price_is_rejected(self):
+        for invalid_price in ("0.00", "-1.00"):
+            payload = {**self.payload, "barcode": f"INVALID-{invalid_price}", "price": invalid_price}
+            response = self.client.post("/api/products/", payload, format="json")
+            self.assertEqual(response.status_code, status.HTTP_400_BAD_REQUEST)
+
     def test_duplicate_barcode_is_rejected(self):
         self.client.post("/api/products/", self.payload, format="json")
         response = self.client.post("/api/products/", self.payload, format="json")
