@@ -72,3 +72,21 @@ class InventoryAPITests(APITestCase):
         self.assertEqual(response.data["total_products"], 1)
         self.assertEqual(response.data["total_stock"], 10)
         self.assertEqual(response.data["low_stock_count"], 0)
+
+    def test_dashboard_includes_recent_stock_adjustments(self):
+        self.client.post("/api/inventory/adjustments/", {
+            "stock": self.stock.id,
+            "movement_type": "IN",
+            "quantity": 2,
+            "reason": "Dashboard activity test",
+        }, format="json")
+
+        response = self.client.get("/api/inventory/dashboard/")
+
+        self.assertEqual(response.status_code, status.HTTP_200_OK)
+        activity = response.data["recent_activity"]
+        self.assertTrue(any(
+            item["type"] == "adjustment"
+            and "Dashboard activity test" in item["description"]
+            for item in activity
+        ))
