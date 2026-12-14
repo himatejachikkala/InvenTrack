@@ -1,4 +1,37 @@
-import { useEffect, useState } from 'react'
+﻿import { useEffect, useState } from 'react'
+
+function SidebarLink({ page, children, activePage, navigate }) {
+  return (
+    <button
+      className={`nav-item ${activePage === page ? 'active' : ''}`}
+      onClick={() => navigate(page)}
+    >
+      {children}
+    </button>
+  )
+}
+
+function SidebarLink({ page, children, activePage, navigate }) {
+  return (
+    <button
+      className={`nav-item ${activePage === page ? 'active' : ''}`}
+      onClick={() => navigate(page)}
+    >
+      {children}
+    </button>
+  )
+}
+
+function SidebarLink({ page, children, activePage, navigate }) {
+  return (
+    <button
+      className={`nav-item ${activePage === page ? 'active' : ''}`}
+      onClick={() => navigate(page)}
+    >
+      {children}
+    </button>
+  )
+}
 import './App.css'
 
 const API = `${import.meta.env.VITE_API_BASE_URL || ''}/api`
@@ -39,14 +72,25 @@ function getList(data) {
 }
 
 function money(value) {
-  return `₹${Number(value || 0).toFixed(2)}`
+  return `â‚¹${Number(value || 0).toFixed(2)}`
 }
 
 function date(value, includeTime = false) {
-  if (!value) return '—'
+  if (!value) return 'â€”'
   return new Date(value).toLocaleString('en-IN', includeTime
     ? { dateStyle: 'medium', timeStyle: 'short' }
     : { dateStyle: 'medium' })
+}
+
+function SidebarLink({ page, children, activePage, navigate }) {
+  return (
+    <button
+      className={`nav-item ${activePage === page ? 'active' : ''}`}
+      onClick={() => navigate(page)}
+    >
+      {children}
+    </button>
+  )
 }
 
 function App() {
@@ -248,7 +292,13 @@ function App() {
   }
 
   useEffect(() => {
-    refreshCurrentPage()
+    const task = window.setTimeout(() => {
+      refreshCurrentPage()
+    }, 0)
+
+    return () => window.clearTimeout(task)
+    // The selected page is the intended trigger for refreshing its data.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [activePage])
 
   function navigate(page) {
@@ -622,17 +672,6 @@ function App() {
 
   // SIDEBAR
 
-  function SidebarLink({ page, children }) {
-    return (
-      <button
-        className={`nav-item ${activePage === page ? 'active' : ''}`}
-        onClick={() => navigate(page)}
-      >
-        {children}
-      </button>
-    )
-  }
-
   return (
     <div className="app">
       <aside className="sidebar">
@@ -647,12 +686,12 @@ function App() {
         <p className="menu-label">MAIN MENU</p>
 
         <nav>
-          <SidebarLink page="dashboard">▦ Dashboard</SidebarLink>
-          <SidebarLink page="products">▣ Products</SidebarLink>
-          <SidebarLink page="inventory">▤ Inventory</SidebarLink>
-          <SidebarLink page="orders">🛒 Orders</SidebarLink>
-          <SidebarLink page="purchases">⇄ Purchases</SidebarLink>
-          <SidebarLink page="suppliers">♙ Suppliers</SidebarLink>
+          <SidebarLink page="\1" activePage={activePage} navigate={navigate}>â–¦ Dashboard</SidebarLink>
+          <SidebarLink page="\1" activePage={activePage} navigate={navigate}>â–£ Products</SidebarLink>
+          <SidebarLink page="\1" activePage={activePage} navigate={navigate}>â–¤ Inventory</SidebarLink>
+          <SidebarLink page="\1" activePage={activePage} navigate={navigate}>ðŸ›’ Orders</SidebarLink>
+          <SidebarLink page="\1" activePage={activePage} navigate={navigate}>â‡„ Purchases</SidebarLink>
+          <SidebarLink page="\1" activePage={activePage} navigate={navigate}>â™™ Suppliers</SidebarLink>
         </nav>
 
         <div className="sidebar-bottom">
@@ -689,25 +728,25 @@ function App() {
 
                 <section className="stats-grid">
                   <div className="stat-card">
-                    <div className="stat-icon purple">▦</div>
+                    <div className="stat-icon purple">â–¦</div>
                     <p>Total Products</p>
                     <h2>{dashboard.total_products}</h2>
                     <span>Products registered</span>
                   </div>
                   <div className="stat-card">
-                    <div className="stat-icon blue">▤</div>
+                    <div className="stat-icon blue">â–¤</div>
                     <p>Total Stock</p>
                     <h2>{dashboard.total_stock}</h2>
                     <span>Units in inventory</span>
                   </div>
                   <div className="stat-card">
-                    <div className="stat-icon green">🛒</div>
+                    <div className="stat-icon green">ðŸ›’</div>
                     <p>Total Orders</p>
                     <h2>{dashboard.total_orders}</h2>
                     <span>Orders recorded</span>
                   </div>
                   <div className="stat-card">
-                    <div className="stat-icon orange">⇄</div>
+                    <div className="stat-icon orange">â‡„</div>
                     <p>Total Purchases</p>
                     <h2>{dashboard.total_purchases}</h2>
                     <span>Purchases recorded</span>
@@ -768,7 +807,7 @@ function App() {
 
                     {(dashboard.low_stock_items || []).length === 0 ? (
                       <div className="empty-state">
-                        <div className="empty-icon">✓</div>
+                        <div className="empty-icon">âœ“</div>
                         <strong>All stocks are healthy!</strong>
                         <p>No products are below their reorder level.</p>
                       </div>
@@ -778,7 +817,7 @@ function App() {
                           <div className="activity-details">
                             <strong>{item.product__name}</strong>
                             <span>
-                              {item.quantity} units remaining · Reorder at {item.reorder_level}
+                              {item.quantity} units remaining Â· Reorder at {item.reorder_level}
                             </span>
                           </div>
                           <span className="badge low">Low Stock</span>
@@ -805,7 +844,7 @@ function App() {
                     dashboard.recent_activity.map((activity) => (
                       <div className="activity-item" key={`${activity.type}-${activity.id}`}>
                         <div className={`activity-icon ${activity.type}`}>
-                          {activity.type === 'purchase' ? '⇄' : '🛒'}
+                          {activity.type === 'purchase' ? 'â‡„' : 'ðŸ›’'}
                         </div>
                         <div className="activity-details">
                           <strong>{activity.title}</strong>
@@ -893,7 +932,7 @@ function App() {
                       <h2>{editingId ? 'Edit Product' : 'Add Product'}</h2>
                       <p>Enter the product details below.</p>
                     </div>
-                    <button type="button" className="close-button" onClick={() => setShowForm(false)}>×</button>
+                    <button type="button" className="close-button" onClick={() => setShowForm(false)}>Ã—</button>
                   </div>
 
                   <label>Product Name</label>
@@ -910,7 +949,7 @@ function App() {
                   <label>Barcode</label>
                   <input required value={form.barcode} onChange={(e) => setForm({ ...form, barcode: e.target.value })} placeholder="Enter barcode" />
 
-                  <label>Price (₹)</label>
+                  <label>Price (â‚¹)</label>
                   <input required type="number" min="0.01" step="0.01" value={form.price} onChange={(e) => setForm({ ...form, price: e.target.value })} />
 
                   <label>Unit</label>
@@ -944,11 +983,11 @@ function App() {
               <>
                 <section className="stats-grid">
                   <div className="stat-card">
-                    <div className="stat-icon purple">▦</div>
+                    <div className="stat-icon purple">â–¦</div>
                     <p>Total Products</p><h2>{dashboard.total_products}</h2><span>Products tracked</span>
                   </div>
                   <div className="stat-card">
-                    <div className="stat-icon blue">▤</div>
+                    <div className="stat-icon blue">â–¤</div>
                     <p>Total Stock</p><h2>{dashboard.total_stock}</h2><span>Units available</span>
                   </div>
                   <div className="stat-card">
@@ -956,7 +995,7 @@ function App() {
                     <p>Low Stock Items</p><h2>{dashboard.low_stock_count}</h2><span>Need restocking</span>
                   </div>
                   <div className="stat-card">
-                    <div className="stat-icon green">✓</div>
+                    <div className="stat-icon green">âœ“</div>
                     <p>Stock Movements</p><h2>{movements.length}</h2><span>Recorded movements</span>
                   </div>
                 </section>
@@ -1083,7 +1122,7 @@ function App() {
                         <label>Product</label>
                         <select required value={item.product} onChange={(e) => updateOrderItem(index, 'product', e.target.value)}>
                           <option value="">Select product</option>
-                          {products.map((product) => <option key={product.id} value={product.id}>{product.name} — {money(product.price)}/{product.unit}</option>)}
+                          {products.map((product) => <option key={product.id} value={product.id}>{product.name} â€” {money(product.price)}/{product.unit}</option>)}
                         </select>
                       </div>
                       <div className="form-field">
@@ -1129,7 +1168,7 @@ function App() {
                           <td><strong>#{order.id}</strong></td>
                           <td>{order.customer_name}</td>
                           <td>{date(order.created_at)}</td>
-                          <td>{(order.items || []).map((item) => <div key={item.id}>{item.product_name} × {item.quantity}</div>)}</td>
+                          <td>{(order.items || []).map((item) => <div key={item.id}>{item.product_name} Ã— {item.quantity}</div>)}</td>
                           <td>{money(order.total_amount)}</td>
                           <td><span className={`badge ${order.status === 'completed' ? 'healthy' : order.status === 'cancelled' ? 'low' : 'pending'}`}>{order.status}</span></td>
                           <td>
@@ -1161,11 +1200,11 @@ function App() {
 
             <section className="stats-grid">
               <div className="stat-card">
-                <div className="stat-icon purple">♙</div>
+                <div className="stat-icon purple">â™™</div>
                 <p>Total Suppliers</p><h2>{suppliers.length}</h2><span>Registered suppliers</span>
               </div>
               <div className="stat-card">
-                <div className="stat-icon blue">⇄</div>
+                <div className="stat-icon blue">â‡„</div>
                 <p>Total Purchases</p><h2>{purchases.length}</h2><span>Recorded purchases</span>
               </div>
             </section>
@@ -1185,8 +1224,8 @@ function App() {
                         <tr key={supplier.id}>
                           <td><strong>{supplier.name}</strong></td>
                           <td>{supplier.phone}</td>
-                          <td>{supplier.email || '—'}</td>
-                          <td>{supplier.address || '—'}</td>
+                          <td>{supplier.email || 'â€”'}</td>
+                          <td>{supplier.address || 'â€”'}</td>
                           <td><button className="edit-button" onClick={() => openEditSupplier(supplier)}>Edit</button></td>
                         </tr>
                       ))}
@@ -1202,7 +1241,7 @@ function App() {
                 <form className="product-form" onSubmit={handleSupplierSubmit}>
                   <div className="form-heading">
                     <div><h2>{editingSupplierId ? 'Edit Supplier' : 'Add Supplier'}</h2><p>Enter supplier contact details.</p></div>
-                    <button type="button" className="close-button" onClick={() => setShowSupplierForm(false)}>×</button>
+                    <button type="button" className="close-button" onClick={() => setShowSupplierForm(false)}>Ã—</button>
                   </div>
 
                   <label>Supplier Name</label>
@@ -1243,19 +1282,19 @@ function App() {
 
             <section className="stats-grid">
               <div className="stat-card">
-                <div className="stat-icon purple">⇄</div>
+                <div className="stat-icon purple">â‡„</div>
                 <p>Total Purchases</p><h2>{purchases.length}</h2><span>Purchase records</span>
               </div>
               <div className="stat-card">
-                <div className="stat-icon green">✓</div>
+                <div className="stat-icon green">âœ“</div>
                 <p>Received</p><h2>{purchases.filter((p) => p.stock_added).length}</h2><span>Stock added to inventory</span>
               </div>
               <div className="stat-card">
-                <div className="stat-icon orange">◷</div>
+                <div className="stat-icon orange">â—·</div>
                 <p>Pending</p><h2>{purchases.filter((p) => !p.stock_added).length}</h2><span>Awaiting receiving</span>
               </div>
               <div className="stat-card">
-                <div className="stat-icon blue">₹</div>
+                <div className="stat-icon blue">â‚¹</div>
                 <p>Total Purchase Value</p><h2>{money(purchases.reduce((sum, p) => sum + Number(p.total_amount || 0), 0))}</h2><span>Recorded purchase value</span>
               </div>
             </section>
@@ -1278,7 +1317,7 @@ function App() {
                           <td>{date(purchase.created_at)}</td>
                           <td>
                             {(purchase.items || []).map((item) => (
-                              <div key={item.id}>{item.product_name} × {item.quantity} {item.product_unit || ''}</div>
+                              <div key={item.id}>{item.product_name} Ã— {item.quantity} {item.product_unit || ''}</div>
                             ))}
                           </td>
                           <td>{money(purchase.total_amount)}</td>
@@ -1306,13 +1345,13 @@ function App() {
                 <form className="product-form purchase-form" onSubmit={handleCreatePurchase}>
                   <div className="form-heading">
                     <div><h2>Create Purchase</h2><p>Record products purchased from a supplier.</p></div>
-                    <button type="button" className="close-button" onClick={() => setShowPurchaseForm(false)}>×</button>
+                    <button type="button" className="close-button" onClick={() => setShowPurchaseForm(false)}>Ã—</button>
                   </div>
 
                   <label>Supplier</label>
                   <select required value={purchaseSupplier} onChange={(e) => setPurchaseSupplier(e.target.value)}>
                     <option value="">Select supplier</option>
-                    {suppliers.map((supplier) => <option key={supplier.id} value={supplier.id}>{supplier.name} — {supplier.phone}</option>)}
+                    {suppliers.map((supplier) => <option key={supplier.id} value={supplier.id}>{supplier.name} â€” {supplier.phone}</option>)}
                   </select>
 
                   <h3 className="purchase-items-heading">Purchase Items</h3>
@@ -1333,7 +1372,7 @@ function App() {
                       </div>
 
                       <div className="form-field">
-                        <label>Unit Cost (₹)</label>
+                        <label>Unit Cost (â‚¹)</label>
                         <input required type="number" min="0" step="0.01" value={item.unit_cost} onChange={(e) => updatePurchaseItem(index, 'unit_cost', e.target.value)} placeholder="0.00" />
                       </div>
 
@@ -1365,10 +1404,12 @@ function App() {
           </>
         )}
 
-        <footer>InvenTrack · Inventory &amp; Order Management System</footer>
+        <footer>InvenTrack Â· Inventory &amp; Order Management System</footer>
       </main>
     </div>
   )
 }
 
 export default App
+
+
