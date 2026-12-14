@@ -1,5 +1,5 @@
 
-from rest_framework.generics import ListAPIView
+from rest_framework.generics import ListCreateAPIView
 from rest_framework.viewsets import ModelViewSet
 
 from .models import Product, Category
@@ -14,6 +14,6 @@ class ProductViewSet(ModelViewSet):
     serializer_class = ProductSerializer
 
 
-class CategoryListAPIView(ListAPIView):
+class CategoryListAPIView(ListCreateAPIView):
     queryset = Category.objects.all().order_by("name")
     serializer_class = CategorySerializer
