@@ -1,37 +1,10 @@
 ﻿import { useEffect, useState } from 'react'
 
-function SidebarLink({ page, children, activePage, navigate }) {
-  return (
-    <button
-      className={`nav-item ${activePage === page ? 'active' : ''}`}
-      onClick={() => navigate(page)}
-    >
-      {children}
-    </button>
-  )
-}
 
-function SidebarLink({ page, children, activePage, navigate }) {
-  return (
-    <button
-      className={`nav-item ${activePage === page ? 'active' : ''}`}
-      onClick={() => navigate(page)}
-    >
-      {children}
-    </button>
-  )
-}
 
-function SidebarLink({ page, children, activePage, navigate }) {
-  return (
-    <button
-      className={`nav-item ${activePage === page ? 'active' : ''}`}
-      onClick={() => navigate(page)}
-    >
-      {children}
-    </button>
-  )
-}
+
+
+
 import './App.css'
 
 const API = `${import.meta.env.VITE_API_BASE_URL || ''}/api`
@@ -81,6 +54,8 @@ function date(value, includeTime = false) {
     ? { dateStyle: 'medium', timeStyle: 'short' }
     : { dateStyle: 'medium' })
 }
+
+
 
 function SidebarLink({ page, children, activePage, navigate }) {
   return (
@@ -686,12 +661,12 @@ function App() {
         <p className="menu-label">MAIN MENU</p>
 
         <nav>
-          <SidebarLink page="\1" activePage={activePage} navigate={navigate}>â–¦ Dashboard</SidebarLink>
-          <SidebarLink page="\1" activePage={activePage} navigate={navigate}>â–£ Products</SidebarLink>
-          <SidebarLink page="\1" activePage={activePage} navigate={navigate}>â–¤ Inventory</SidebarLink>
-          <SidebarLink page="\1" activePage={activePage} navigate={navigate}>ðŸ›’ Orders</SidebarLink>
-          <SidebarLink page="\1" activePage={activePage} navigate={navigate}>â‡„ Purchases</SidebarLink>
-          <SidebarLink page="\1" activePage={activePage} navigate={navigate}>â™™ Suppliers</SidebarLink>
+          <SidebarLink page="dashboard" activePage={activePage} navigate={navigate}>â–¦ Dashboard</SidebarLink>
+          <SidebarLink page="products" activePage={activePage} navigate={navigate}>â–£ Products</SidebarLink>
+          <SidebarLink page="inventory" activePage={activePage} navigate={navigate}>â–¤ Inventory</SidebarLink>
+          <SidebarLink page="orders" activePage={activePage} navigate={navigate}>ðŸ›’ Orders</SidebarLink>
+          <SidebarLink page="purchases" activePage={activePage} navigate={navigate}>â‡„ Purchases</SidebarLink>
+          <SidebarLink page="suppliers" activePage={activePage} navigate={navigate}>â™™ Suppliers</SidebarLink>
         </nav>
 
         <div className="sidebar-bottom">
