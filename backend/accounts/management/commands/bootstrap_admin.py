@@ -1,7 +1,7 @@
 import os
 
 from django.contrib.auth import get_user_model
-from django.core.management import BaseCommand, CommandError
+from django.core.management import BaseCommand, CommandError, call_command
 from django.contrib.auth.password_validation import validate_password
 
 
@@ -9,6 +9,10 @@ class Command(BaseCommand):
     help = "Explicitly opt-in production administrator bootstrap command."
 
     def handle(self, *args, **options):
+        # The existing one-time Render bootstrap hook also provisions the
+        # separately guarded demo account when its own opt-in flag is enabled.
+        call_command("bootstrap_demo")
+
         enabled = os.environ.get("INVENTRACK_ADMIN_BOOTSTRAP_ENABLED", "").lower()
         if enabled != "true":
             self.stdout.write(
