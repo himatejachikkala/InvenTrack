@@ -16,15 +16,6 @@ class SupplierSerializer(serializers.ModelSerializer):
             "address",
         ]
 
-    def to_representation(self, instance):
-        data = super().to_representation(instance)
-        request = self.context.get("request")
-        if request and request.user.username == "inventrack_demo":
-            data["phone"] = "Hidden in demo"
-            data["email"] = "Hidden in demo"
-            data["address"] = "Hidden in demo"
-        return data
-
 
 class PurchaseItemSerializer(serializers.ModelSerializer):
 
