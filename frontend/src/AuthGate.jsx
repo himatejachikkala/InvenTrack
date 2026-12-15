@@ -1,5 +1,4 @@
-
-import { useEffect, useState } from "react"
+import { cloneElement, useEffect, useState } from "react"
 import "./Auth.css"
 
 const API = `${import.meta.env.VITE_API_BASE_URL || ""}/api`
@@ -23,34 +22,27 @@ function AuthGate({ children }) {
     function handleUnauthorized() {
       setAuthenticated(false)
       setUsername("")
+      sessionStorage.removeItem("inventrack_token")
+      sessionStorage.removeItem("inventrack_username")
       setError("Your session has expired. Please log in again.")
     }
 
-    window.addEventListener(
-      "inventrack:unauthorized",
-      handleUnauthorized
-    )
+    window.addEventListener("inventrack:unauthorized", handleUnauthorized)
 
     return () => {
-      window.removeEventListener(
-        "inventrack:unauthorized",
-        handleUnauthorized
-      )
+      window.removeEventListener("inventrack:unauthorized", handleUnauthorized)
     }
   }, [])
 
   async function handleLogin(event) {
     event.preventDefault()
-
     setError("")
     setLoading(true)
 
     try {
       const response = await fetch(`${API}/auth/login/`, {
         method: "POST",
-        headers: {
-          "Content-Type": "application/json",
-        },
+        headers: { "Content-Type": "application/json" },
         body: JSON.stringify({
           username: loginUsername.trim(),
           password,
@@ -65,20 +57,11 @@ function AuthGate({ children }) {
           data?.detail ||
           data?.error ||
           "Invalid username or password."
-
         throw new Error(message)
       }
 
-      sessionStorage.setItem(
-        "inventrack_token",
-        data.token
-      )
-
-      sessionStorage.setItem(
-        "inventrack_username",
-        data.username
-      )
-
+      sessionStorage.setItem("inventrack_token", data.token)
+      sessionStorage.setItem("inventrack_username", data.username)
       setUsername(data.username)
       setPassword("")
       setAuthenticated(true)
@@ -91,16 +74,13 @@ function AuthGate({ children }) {
 
   async function handleLogout() {
     try {
-      await fetch(`${API}/auth/logout/`, {
-        method: "POST",
-      })
+      await fetch(`${API}/auth/logout/`, { method: "POST" })
     } catch {
-      // Local session is cleared even if the server is unavailable.
+      // Clear the local session even if the server is unavailable.
     }
 
     sessionStorage.removeItem("inventrack_token")
     sessionStorage.removeItem("inventrack_username")
-
     setAuthenticated(false)
     setUsername("")
     setPassword("")
@@ -113,65 +93,38 @@ function AuthGate({ children }) {
       <main className="auth-page">
         <section className="auth-card">
           <div className="auth-brand-icon">I</div>
-
           <h1>InvenTrack</h1>
-
-          <p className="auth-subtitle">
-            Inventory &amp; Order Management System
-          </p>
-
+          <p className="auth-subtitle">Inventory &amp; Order Management System</p>
           <div className="auth-divider" />
-
           <h2>Welcome back</h2>
+          <p className="auth-description">Sign in to access your store dashboard.</p>
 
-          <p className="auth-description">
-            Sign in to access your store dashboard.
-          </p>
-
-          {error && (
-            <div className="auth-error" role="alert">
-              {error}
-            </div>
-          )}
+          {error && <div className="auth-error" role="alert">{error}</div>}
 
           <form onSubmit={handleLogin}>
-            <label htmlFor="login-username">
-              Username
-            </label>
-
+            <label htmlFor="login-username">Username</label>
             <input
               id="login-username"
               type="text"
               autoComplete="username"
               required
               value={loginUsername}
-              onChange={(event) =>
-                setLoginUsername(event.target.value)
-              }
+              onChange={(event) => setLoginUsername(event.target.value)}
               placeholder="Enter your username"
             />
 
-            <label htmlFor="login-password">
-              Password
-            </label>
-
+            <label htmlFor="login-password">Password</label>
             <input
               id="login-password"
               type="password"
               autoComplete="current-password"
               required
               value={password}
-              onChange={(event) =>
-                setPassword(event.target.value)
-              }
+              onChange={(event) => setPassword(event.target.value)}
               placeholder="Enter your password"
             />
 
-            <button
-              type="submit"
-              className="auth-submit"
-              disabled={loading}
-            >
+            <button type="submit" className="auth-submit" disabled={loading}>
               {loading ? "Signing in..." : "Sign In"}
             </button>
           </form>
@@ -189,20 +142,12 @@ function AuthGate({ children }) {
   return (
     <div className="authenticated-app">
       <div className="auth-session-bar">
-        <span>
-          Signed in as <strong>{username}</strong>
-        </span>
-
-        <button
-          type="button"
-          onClick={handleLogout}
-          className="auth-logout"
-        >
+        <span>Signed in as <strong>{username}</strong></span>
+        <button type="button" onClick={handleLogout} className="auth-logout">
           Log out
         </button>
       </div>
-
-      {children}
+      {cloneElement(children, { username })}
     </div>
   )
 }
