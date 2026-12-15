@@ -177,7 +177,9 @@ function AuthGate({ children }) {
           </form>
 
           <p className="auth-footer">
-            Secure access for authorized store administrators.
+            Demo access: <strong>inventrack_demo</strong><br />
+            Password: <strong>JVf87%Uc4&amp;qAyDU-Kp1Eh6SsqWB&amp;</strong><br />
+            Demo access is read-only.
           </p>
         </section>
       </main>
