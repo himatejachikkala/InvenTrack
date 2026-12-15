@@ -135,7 +135,7 @@ REST_FRAMEWORK = {
         "rest_framework.authentication.SessionAuthentication",
     ],
     "DEFAULT_PERMISSION_CLASSES": [
-        "accounts.permissions.AdminOrReadOnlyDemo",
+        "rest_framework.permissions.IsAuthenticated",
     ],
 }
 
