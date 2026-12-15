@@ -68,8 +68,7 @@ function SidebarLink({ page, children, activePage, navigate }) {
   )
 }
 
-function App({ username = 'Store Admin' }) {
-  const isDemo = username === 'inventrack_demo'
+function App() {
   const [activePage, setActivePage] = useState('dashboard')
 
   const [dashboard, setDashboard] = useState(null)
@@ -662,25 +661,24 @@ function App({ username = 'Store Admin' }) {
         <p className="menu-label">MAIN MENU</p>
 
         <nav>
-          <SidebarLink page="dashboard" activePage={activePage} navigate={navigate}>Dashboard</SidebarLink>
-          <SidebarLink page="products" activePage={activePage} navigate={navigate}>Products</SidebarLink>
-          <SidebarLink page="inventory" activePage={activePage} navigate={navigate}>Inventory</SidebarLink>
-          <SidebarLink page="orders" activePage={activePage} navigate={navigate}>Orders</SidebarLink>
-          <SidebarLink page="purchases" activePage={activePage} navigate={navigate}>Purchases</SidebarLink>
-          <SidebarLink page="suppliers" activePage={activePage} navigate={navigate}>Suppliers</SidebarLink>
+          <SidebarLink page="dashboard" activePage={activePage} navigate={navigate}>DB Dashboard</SidebarLink>
+          <SidebarLink page="products" activePage={activePage} navigate={navigate}>PR Products</SidebarLink>
+          <SidebarLink page="inventory" activePage={activePage} navigate={navigate}>IN Inventory</SidebarLink>
+          <SidebarLink page="orders" activePage={activePage} navigate={navigate}>OR Orders</SidebarLink>
+          <SidebarLink page="purchases" activePage={activePage} navigate={navigate}>PU Purchases</SidebarLink>
+          <SidebarLink page="suppliers" activePage={activePage} navigate={navigate}>SU Suppliers</SidebarLink>
         </nav>
 
         <div className="sidebar-bottom">
           <div className="user-avatar">HT</div>
           <div>
-            <strong>{isDemo ? 'Demo Viewer' : username}</strong>
-            <span>{isDemo ? 'Read-only access' : 'Administrator'}</span>
+            <strong>Store Admin</strong>
+            <span>Administrator</span>
           </div>
         </div>
       </aside>
 
       <main className="main-content">
-        {isDemo && <div className="message success-message">Demo mode · Read-only access. You can explore the system, but changes are disabled.</div>}
         {error && <div className="message error-message">{error}</div>}
         {message && <div className="message success-message">{message}</div>}
 
@@ -854,7 +852,7 @@ function App({ username = 'Store Admin' }) {
                 <h1>Products</h1>
                 <p>Manage your store products.</p>
               </div>
-              {!isDemo && <button className="primary-button" onClick={openAddForm}>+ Add Product</button>}
+              <button className="primary-button" onClick={openAddForm}>+ Add Product</button>
             </header>
 
             <section className="panel products-panel">
@@ -890,10 +888,8 @@ function App({ username = 'Store Admin' }) {
                           <td>{product.unit}</td>
                           <td>
                             <div className="action-buttons">
-                              {!isDemo && <>
-                                <button className="edit-button" onClick={() => openEditForm(product)}>Edit</button>
-                                <button className="delete-button" onClick={() => handleDeleteProduct(product)}>Delete</button>
-                              </>}
+                              <button className="edit-button" onClick={() => openEditForm(product)}>Edit</button>
+                              <button className="delete-button" onClick={() => handleDeleteProduct(product)}>Delete</button>
                             </div>
                           </td>
                         </tr>
@@ -907,7 +903,7 @@ function App({ username = 'Store Admin' }) {
               )}
             </section>
 
-            {!isDemo && showForm && (
+            {showForm && (
               <div className="form-overlay">
                 <form className="product-form" onSubmit={handleProductSubmit}>
                   <div className="form-heading">
@@ -983,7 +979,7 @@ function App({ username = 'Store Admin' }) {
                   </div>
                 </section>
 
-                {!isDemo && <section className="panel products-panel">
+                <section className="panel products-panel">
                   <div className="panel-heading">
                     <div><h3>Stock Adjustment</h3><p>Add new stock or reduce existing stock.</p></div>
                   </div>
@@ -1021,7 +1017,7 @@ function App({ username = 'Store Admin' }) {
                       {adjustingStock ? 'Processing...' : adjustmentForm.movement_type === 'IN' ? '+ Add Stock' : '- Reduce Stock'}
                     </button>
                   </form>
-                </section>}
+                </section>
 
                 <section className="panel products-panel">
                   <div className="panel-heading">
@@ -1082,7 +1078,7 @@ function App({ username = 'Store Admin' }) {
               <div><h1>Orders</h1><p>Create customer orders and manage order completion.</p></div>
             </header>
 
-            {!isDemo && <section className="panel products-panel">
+            <section className="panel products-panel">
               <div className="products-toolbar">
                 <div><h3>Create New Order</h3><p>Select a customer and add products.</p></div>
               </div>
@@ -1135,7 +1131,7 @@ function App({ username = 'Store Admin' }) {
                   <button type="submit" className="primary-button" disabled={submitting || loading}>{submitting ? 'Creating...' : 'Create Order'}</button>
                 </div>
               </form>
-            </section>}
+            </section>
 
             <section className="panel products-panel">
               <div className="products-toolbar">
@@ -1155,11 +1151,11 @@ function App({ username = 'Store Admin' }) {
                           <td>{money(order.total_amount)}</td>
                           <td><span className={`badge ${order.status === 'completed' ? 'healthy' : order.status === 'cancelled' ? 'low' : 'pending'}`}>{order.status}</span></td>
                           <td>
-                            {order.status === 'pending' && !isDemo ? (
+                            {order.status === 'pending' ? (
                               <button className="primary-button" disabled={completingOrderId === order.id} onClick={() => handleCompleteOrder(order.id)}>
                                 {completingOrderId === order.id ? 'Processing...' : 'Complete'}
                               </button>
-                            ) : <span className="order-finished">{order.status === 'pending' ? 'Demo · Read only' : order.stock_deducted ? 'Stock deducted' : 'No deduction'}</span>}
+                            ) : <span className="order-finished">{order.stock_deducted ? 'Stock deducted' : 'No deduction'}</span>}
                           </td>
                         </tr>
                       ))}
@@ -1178,7 +1174,7 @@ function App({ username = 'Store Admin' }) {
           <>
             <header className="topbar">
               <div><h1>Suppliers</h1><p>Manage the businesses that supply your products.</p></div>
-              {!isDemo && <button className="primary-button" onClick={openAddSupplier}>+ Add Supplier</button>}
+              <button className="primary-button" onClick={openAddSupplier}>+ Add Supplier</button>
             </header>
 
             <section className="stats-grid">
@@ -1209,7 +1205,7 @@ function App({ username = 'Store Admin' }) {
                           <td>{supplier.phone}</td>
                           <td>{supplier.email || '—'}</td>
                           <td>{supplier.address || '—'}</td>
-                          <td>{!isDemo && <button className="edit-button" onClick={() => openEditSupplier(supplier)}>Edit</button>}</td>
+                          <td><button className="edit-button" onClick={() => openEditSupplier(supplier)}>Edit</button></td>
                         </tr>
                       ))}
                       {filteredSuppliers.length === 0 && <tr><td colSpan="5" className="no-data">No suppliers found. Add your first supplier.</td></tr>}
@@ -1219,7 +1215,7 @@ function App({ username = 'Store Admin' }) {
               )}
             </section>
 
-            {!isDemo && showSupplierForm && (
+            {showSupplierForm && (
               <div className="form-overlay">
                 <form className="product-form" onSubmit={handleSupplierSubmit}>
                   <div className="form-heading">
@@ -1255,12 +1251,12 @@ function App({ username = 'Store Admin' }) {
           <>
             <header className="topbar">
               <div><h1>Purchases</h1><p>Record supplier purchases and receive stock into inventory.</p></div>
-              {!isDemo && <button className="primary-button" onClick={() => {
+              <button className="primary-button" onClick={() => {
                 setPurchaseSupplier('')
                 setPurchaseItems([{ ...emptyPurchaseItem }])
                 clearNotices()
                 setShowPurchaseForm(true)
-              }}>+ Create Purchase</button>}
+              }}>+ Create Purchase</button>
             </header>
 
             <section className="stats-grid">
@@ -1308,8 +1304,6 @@ function App({ username = 'Store Admin' }) {
                           <td>
                             {purchase.stock_added ? (
                               <span className="order-finished">Stock added</span>
-                            ) : isDemo ? (
-                              <span className="order-finished">Demo · Read only</span>
                             ) : (
                               <button className="primary-button" disabled={receivingPurchaseId === purchase.id} onClick={() => handleReceivePurchase(purchase.id)}>
                                 {receivingPurchaseId === purchase.id ? 'Receiving...' : 'Receive Stock'}
@@ -1325,7 +1319,7 @@ function App({ username = 'Store Admin' }) {
               )}
             </section>
 
-            {!isDemo && showPurchaseForm && (
+            {showPurchaseForm && (
               <div className="form-overlay">
                 <form className="product-form purchase-form" onSubmit={handleCreatePurchase}>
                   <div className="form-heading">
