@@ -68,7 +68,8 @@ function SidebarLink({ page, children, activePage, navigate }) {
   )
 }
 
-function App() {
+function App({ username = 'Store Admin' }) {
+  const isDemo = username === 'inventrack_demo'
   const [activePage, setActivePage] = useState('dashboard')
 
   const [dashboard, setDashboard] = useState(null)
@@ -672,13 +673,14 @@ function App() {
         <div className="sidebar-bottom">
           <div className="user-avatar">HT</div>
           <div>
-            <strong>Store Admin</strong>
-            <span>Administrator</span>
+            <strong>{isDemo ? 'Demo Viewer' : username}</strong>
+            <span>{isDemo ? 'Read-only access' : 'Administrator'}</span>
           </div>
         </div>
       </aside>
 
       <main className="main-content">
+        {isDemo && <div className="message success-message">Demo mode · Read-only access. You can explore the system, but changes are disabled.</div>}
         {error && <div className="message error-message">{error}</div>}
         {message && <div className="message success-message">{message}</div>}
 
@@ -852,7 +854,7 @@ function App() {
                 <h1>Products</h1>
                 <p>Manage your store products.</p>
               </div>
-              <button className="primary-button" onClick={openAddForm}>+ Add Product</button>
+              {!isDemo && <button className="primary-button" onClick={openAddForm}>+ Add Product</button>}
             </header>
 
             <section className="panel products-panel">
@@ -888,8 +890,10 @@ function App() {
                           <td>{product.unit}</td>
                           <td>
                             <div className="action-buttons">
-                              <button className="edit-button" onClick={() => openEditForm(product)}>Edit</button>
-                              <button className="delete-button" onClick={() => handleDeleteProduct(product)}>Delete</button>
+                              {!isDemo && <>
+                                <button className="edit-button" onClick={() => openEditForm(product)}>Edit</button>
+                                <button className="delete-button" onClick={() => handleDeleteProduct(product)}>Delete</button>
+                              </>}
                             </div>
                           </td>
                         </tr>
@@ -903,7 +907,7 @@ function App() {
               )}
             </section>
 
-            {showForm && (
+            {!isDemo && showForm && (
               <div className="form-overlay">
                 <form className="product-form" onSubmit={handleProductSubmit}>
                   <div className="form-heading">
@@ -979,7 +983,7 @@ function App() {
                   </div>
                 </section>
 
-                <section className="panel products-panel">
+                {!isDemo && <section className="panel products-panel">
                   <div className="panel-heading">
                     <div><h3>Stock Adjustment</h3><p>Add new stock or reduce existing stock.</p></div>
                   </div>
@@ -1017,7 +1021,7 @@ function App() {
                       {adjustingStock ? 'Processing...' : adjustmentForm.movement_type === 'IN' ? '+ Add Stock' : '- Reduce Stock'}
                     </button>
                   </form>
-                </section>
+                </section>}
 
                 <section className="panel products-panel">
                   <div className="panel-heading">
@@ -1078,7 +1082,7 @@ function App() {
               <div><h1>Orders</h1><p>Create customer orders and manage order completion.</p></div>
             </header>
 
-            <section className="panel products-panel">
+            {!isDemo && <section className="panel products-panel">
               <div className="products-toolbar">
                 <div><h3>Create New Order</h3><p>Select a customer and add products.</p></div>
               </div>
@@ -1131,7 +1135,7 @@ function App() {
                   <button type="submit" className="primary-button" disabled={submitting || loading}>{submitting ? 'Creating...' : 'Create Order'}</button>
                 </div>
               </form>
-            </section>
+            </section>}
 
             <section className="panel products-panel">
               <div className="products-toolbar">
@@ -1151,11 +1155,11 @@ function App() {
                           <td>{money(order.total_amount)}</td>
                           <td><span className={`badge ${order.status === 'completed' ? 'healthy' : order.status === 'cancelled' ? 'low' : 'pending'}`}>{order.status}</span></td>
                           <td>
-                            {order.status === 'pending' ? (
+                            {order.status === 'pending' && !isDemo ? (
                               <button className="primary-button" disabled={completingOrderId === order.id} onClick={() => handleCompleteOrder(order.id)}>
                                 {completingOrderId === order.id ? 'Processing...' : 'Complete'}
                               </button>
-                            ) : <span className="order-finished">{order.stock_deducted ? 'Stock deducted' : 'No deduction'}</span>}
+                            ) : <span className="order-finished">{order.status === 'pending' ? 'Demo · Read only' : order.stock_deducted ? 'Stock deducted' : 'No deduction'}</span>}
                           </td>
                         </tr>
                       ))}
@@ -1174,7 +1178,7 @@ function App() {
           <>
             <header className="topbar">
               <div><h1>Suppliers</h1><p>Manage the businesses that supply your products.</p></div>
-              <button className="primary-button" onClick={openAddSupplier}>+ Add Supplier</button>
+              {!isDemo && <button className="primary-button" onClick={openAddSupplier}>+ Add Supplier</button>}
             </header>
 
             <section className="stats-grid">
@@ -1205,7 +1209,7 @@ function App() {
                           <td>{supplier.phone}</td>
                           <td>{supplier.email || '—'}</td>
                           <td>{supplier.address || '—'}</td>
-                          <td><button className="edit-button" onClick={() => openEditSupplier(supplier)}>Edit</button></td>
+                          <td>{!isDemo && <button className="edit-button" onClick={() => openEditSupplier(supplier)}>Edit</button>}</td>
                         </tr>
                       ))}
                       {filteredSuppliers.length === 0 && <tr><td colSpan="5" className="no-data">No suppliers found. Add your first supplier.</td></tr>}
@@ -1215,7 +1219,7 @@ function App() {
               )}
             </section>
 
-            {showSupplierForm && (
+            {!isDemo && showSupplierForm && (
               <div className="form-overlay">
                 <form className="product-form" onSubmit={handleSupplierSubmit}>
                   <div className="form-heading">
@@ -1251,12 +1255,12 @@ function App() {
           <>
             <header className="topbar">
               <div><h1>Purchases</h1><p>Record supplier purchases and receive stock into inventory.</p></div>
-              <button className="primary-button" onClick={() => {
+              {!isDemo && <button className="primary-button" onClick={() => {
                 setPurchaseSupplier('')
                 setPurchaseItems([{ ...emptyPurchaseItem }])
                 clearNotices()
                 setShowPurchaseForm(true)
-              }}>+ Create Purchase</button>
+              }}>+ Create Purchase</button>}
             </header>
 
             <section className="stats-grid">
@@ -1304,6 +1308,8 @@ function App() {
                           <td>
                             {purchase.stock_added ? (
                               <span className="order-finished">Stock added</span>
+                            ) : isDemo ? (
+                              <span className="order-finished">Demo · Read only</span>
                             ) : (
                               <button className="primary-button" disabled={receivingPurchaseId === purchase.id} onClick={() => handleReceivePurchase(purchase.id)}>
                                 {receivingPurchaseId === purchase.id ? 'Receiving...' : 'Receive Stock'}
@@ -1319,7 +1325,7 @@ function App() {
               )}
             </section>
 
-            {showPurchaseForm && (
+            {!isDemo && showPurchaseForm && (
               <div className="form-overlay">
                 <form className="product-form purchase-form" onSubmit={handleCreatePurchase}>
                   <div className="form-heading">
