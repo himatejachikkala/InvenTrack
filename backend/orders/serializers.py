@@ -11,6 +11,14 @@ class CustomerSerializer(serializers.ModelSerializer):
         model = Customer
         fields = ["id", "name", "phone", "email"]
 
+    def to_representation(self, instance):
+        data = super().to_representation(instance)
+        request = self.context.get("request")
+        if request and request.user.username == "inventrack_demo":
+            data["phone"] = "Hidden in demo"
+            data["email"] = "Hidden in demo"
+        return data
+
 
 class OrderItemSerializer(serializers.ModelSerializer):
     product_name = serializers.CharField(
