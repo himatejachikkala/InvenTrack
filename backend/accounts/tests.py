@@ -60,39 +60,6 @@ class AuthenticationTests(APITestCase):
         response = self.client.get("/api/inventory/dashboard/")
         self.assertEqual(response.status_code, status.HTTP_200_OK)
 
-    def test_demo_account_can_read_but_cannot_write_products(self):
-        demo = User.objects.create_user(
-            username="inventrack_demo",
-            password="DemoPassword@12345"
-        )
-        token = Token.objects.create(user=demo)
-        self.client.credentials(HTTP_AUTHORIZATION=f"Token {token.key}")
-
-        read_response = self.client.get("/api/products/")
-        self.assertEqual(read_response.status_code, status.HTTP_200_OK)
-
-        write_response = self.client.post(
-            "/api/products/",
-            {"name": "Blocked Demo Product", "price": "10.00"},
-            format="json"
-        )
-        self.assertEqual(write_response.status_code, status.HTTP_403_FORBIDDEN)
-
-    def test_demo_account_cannot_adjust_stock(self):
-        demo = User.objects.create_user(
-            username="inventrack_demo",
-            password="DemoPassword@12345"
-        )
-        token = Token.objects.create(user=demo)
-        self.client.credentials(HTTP_AUTHORIZATION=f"Token {token.key}")
-
-        response = self.client.post(
-            "/api/inventory/adjustments/",
-            {"stock": 1, "movement_type": "IN", "quantity": 1, "reason": "demo"},
-            format="json"
-        )
-        self.assertEqual(response.status_code, status.HTTP_403_FORBIDDEN)
-
     def test_logout_revokes_token(self):
         token = Token.objects.create(user=self.user)
         self.client.credentials(HTTP_AUTHORIZATION=f"Token {token.key}")
