@@ -1,4 +1,3 @@
-
 import { StrictMode } from "react"
 import { createRoot } from "react-dom/client"
 
@@ -13,7 +12,7 @@ installApiAuthInterceptor()
 createRoot(document.getElementById("root")).render(
   <StrictMode>
     <AuthGate>
-      <App username={username} />
+      <App />
     </AuthGate>
   </StrictMode>
 )
