@@ -13,7 +13,7 @@ installApiAuthInterceptor()
 createRoot(document.getElementById("root")).render(
   <StrictMode>
     <AuthGate>
-      <App />
+      <App username={username} />
     </AuthGate>
   </StrictMode>
 )
