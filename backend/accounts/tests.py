@@ -60,8 +60,6 @@ class AuthenticationTests(APITestCase):
         response = self.client.get("/api/inventory/dashboard/")
         self.assertEqual(response.status_code, status.HTTP_200_OK)
 
-from rest_framework.authtoken.models import Token
-
     def test_demo_account_can_read_but_cannot_write_products(self):
         demo = User.objects.create_user(
             username="inventrack_demo",
