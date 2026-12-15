@@ -1,4 +1,4 @@
-import { cloneElement, useEffect, useState } from "react"
+import { useEffect, useState } from "react"
 import "./Auth.css"
 
 const API = `${import.meta.env.VITE_API_BASE_URL || ""}/api`
@@ -130,9 +130,7 @@ function AuthGate({ children }) {
           </form>
 
           <p className="auth-footer">
-            Demo access: <strong>inventrack_demo</strong><br />
-            Password: <strong>JVf87%Uc4&amp;qAyDU-Kp1Eh6SsqWB&amp;</strong><br />
-            Demo access is read-only.
+            Secure access for authorized store administrators.
           </p>
         </section>
       </main>
@@ -147,7 +145,7 @@ function AuthGate({ children }) {
           Log out
         </button>
       </div>
-      {cloneElement(children, { username })}
+      {children}
     </div>
   )
 }
